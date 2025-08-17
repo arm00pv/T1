@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Car Recognition App</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <h1>Car Recognition App</h1>
+
+    <div class="container">
+        <div class="feature">
+            <h2>Car Model Identification</h2>
+            <p>Upload an image to identify the car model.</p>
+            <form id="car-model-form">
+                <input type="file" id="car-model-input" accept="image/*">
+                <button type="submit">Identify</button>
+            </form>
+            <div id="car-model-results"></div>
+        </div>
+
+        <div class="feature">
+            <h2>License Plate Enhancement</h2>
+            <p>Upload an image to enhance the license plate.</p>
+            <form id="license-plate-form">
+                <input type="file" id="license-plate-input" accept="image/*">
+                <button type="submit">Enhance</button>
+            </form>
+            <div id="license-plate-results"></div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
