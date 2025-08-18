@@ -118,36 +118,58 @@ document.addEventListener('DOMContentLoaded', () => {
                 const predictions = response.data.predictions;
                 licensePlateResults.innerHTML = '';
                 if (predictions && predictions.length > 0) {
-                    const canvas = document.createElement('canvas');
-                    const ctx = canvas.getContext('2d');
-                    canvas.width = licensePlateImage.width;
-                    canvas.height = licensePlateImage.height;
-                    ctx.drawImage(licensePlateImage, 0, 0);
+                    const platePrediction = predictions.find(p => p.class === 'license-plate');
+                    if (platePrediction) {
+                        const canvas = document.createElement('canvas');
+                        const ctx = canvas.getContext('2d');
+                        canvas.width = licensePlateImage.width;
+                        canvas.height = licensePlateImage.height;
+                        ctx.drawImage(licensePlateImage, 0, 0);
 
-                    predictions.forEach(p => {
-                        if(p.class === 'license-plate') {
-                            ctx.strokeStyle = 'red';
-                            ctx.lineWidth = 2;
-                            ctx.beginPath();
-                            const x = p.x - p.width / 2;
-                            const y = p.y - p.height / 2;
-                            ctx.rect(x, y, p.width, p.height);
-                            ctx.stroke();
-                        }
-                    });
+                        ctx.strokeStyle = 'red';
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        const x = platePrediction.x - platePrediction.width / 2;
+                        const y = platePrediction.y - platePrediction.height / 2;
+                        ctx.rect(x, y, platePrediction.width, platePrediction.height);
+                        ctx.stroke();
 
-                    const title = document.createElement('h3');
-                    title.textContent = 'Detected License Plate:';
-                    licensePlateResults.appendChild(title);
-                    licensePlateResults.appendChild(canvas);
+                        const title = document.createElement('h3');
+                        title.textContent = 'Detected License Plate:';
+                        licensePlateResults.appendChild(title);
+                        licensePlateResults.appendChild(canvas);
 
+                        const croppedCanvas = document.createElement('canvas');
+                        const croppedCtx = croppedCanvas.getContext('2d');
+                        croppedCanvas.width = platePrediction.width;
+                        croppedCanvas.height = platePrediction.height;
+                        croppedCtx.drawImage(canvas, x, y, platePrediction.width, platePrediction.height, 0, 0, platePrediction.width, platePrediction.height);
+
+                        licensePlateResults.innerHTML += '<p class="loading">Reading license plate...</p>';
+                        Tesseract.recognize(
+                            croppedCanvas,
+                            'eng',
+                            { logger: m => console.log(m) }
+                        ).then(({ data: { text } }) => {
+                            licensePlateResults.innerHTML += `<h3>Recognized Text:</h3><p>${text}</p>`;
+                        }).catch(err => {
+                            console.error(err);
+                            licensePlateResults.innerHTML += `<p class="error">Error during OCR: ${err.message}</p>`;
+                        }).finally(() => {
+                            licensePlateSubmitButton.disabled = false;
+                        });
+
+                    } else {
+                        licensePlateResults.innerHTML = '<p>No license plate detected.</p>';
+                        licensePlateSubmitButton.disabled = false;
+                    }
                 } else {
                     licensePlateResults.innerHTML = '<p>No license plate detected.</p>';
+                    licensePlateSubmitButton.disabled = false;
                 }
             }).catch(error => {
                 console.error(error);
                 licensePlateResults.innerHTML = `<p class="error">Error: ${error.message}. Please check the console for details.</p>`;
-            }).finally(() => {
                 licensePlateSubmitButton.disabled = false;
             });
         };
