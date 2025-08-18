@@ -47,7 +47,22 @@ button:hover {
     background-color: #0056b3;
 }
 
+button:disabled {
+    background-color: #ccc;
+    cursor: not-allowed;
+}
+
 #car-model-results, #license-plate-results {
     margin-top: 20px;
     text-align: center;
+}
+
+.loading {
+    color: #007BFF;
+    font-style: italic;
+}
+
+.error {
+    color: red;
+    font-weight: bold;
 }
